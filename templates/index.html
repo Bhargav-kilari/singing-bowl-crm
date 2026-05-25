@@ -1,0 +1,562 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard — Singing Bowl CRM{% endblock %}
+{% block page_title %}Lead Dashboard{% endblock %}
+{% block page_subtitle %}Find buyers · Generate emails · Manage leads{% endblock %}
+
+{% block content %}
+
+<!-- ===============================================================
+     STATS CARDS
+     =============================================================== -->
+<section class="stats-grid" id="stats-section">
+  <div class="stat-card card-total">
+    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" id="stat-total" data-count="{{ stats.total }}">{{ stats.total }}</div>
+      <div class="stat-label">Total Leads</div>
+    </div>
+  </div>
+  <div class="stat-card card-new">
+    <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" data-count="{{ stats.new }}">{{ stats.new }}</div>
+      <div class="stat-label">New</div>
+    </div>
+  </div>
+  <div class="stat-card card-contacted">
+    <div class="stat-icon"><i class="fa-solid fa-paper-plane"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" data-count="{{ stats.contacted }}">{{ stats.contacted }}</div>
+      <div class="stat-label">Contacted</div>
+    </div>
+  </div>
+  <div class="stat-card card-replied">
+    <div class="stat-icon"><i class="fa-solid fa-reply"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" data-count="{{ stats.replied }}">{{ stats.replied }}</div>
+      <div class="stat-label">Replied</div>
+    </div>
+  </div>
+  <div class="stat-card card-closed">
+    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" data-count="{{ stats.closed }}">{{ stats.closed }}</div>
+      <div class="stat-label">Closed</div>
+    </div>
+  </div>
+  <div class="stat-card card-week">
+    <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+    <div class="stat-info">
+      <div class="stat-value" data-count="{{ stats.this_week }}">{{ stats.this_week }}</div>
+      <div class="stat-label">This Week</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===============================================================
+     TAB BAR
+     =============================================================== -->
+<div class="tab-bar" id="main-tab-bar">
+  <button class="tab-btn active" id="tab-btn-leads"  onclick="switchTab('leads')">
+    <i class="fa-solid fa-table-list"></i> My Leads
+    <span class="tab-badge" id="tab-lead-count">{{ leads|length }}</span>
+  </button>
+  <button class="tab-btn" id="tab-btn-search" onclick="switchTab('search')">
+    <i class="fa-solid fa-magnifying-glass"></i> Find Buyers
+  </button>
+  <button class="tab-btn" id="tab-btn-email"  onclick="switchTab('email')">
+    <i class="fa-solid fa-envelope-open-text"></i> Email Writer
+  </button>
+</div>
+
+
+<!-- ===============================================================
+     TAB 1 — MY LEADS
+     =============================================================== -->
+<div id="tab-leads" class="tab-content active">
+
+  <!-- Filter + Add button row -->
+  <div class="panel" style="margin-bottom:0;border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+    <div class="filter-bar">
+      <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-leads" placeholder="Search by company or email…" autocomplete="off">
+      </div>
+      <select class="filter-select" id="filter-platform">
+        <option value="">All Platforms</option>
+        <option value="amazon">Amazon</option>
+        <option value="etsy">Etsy</option>
+        <option value="shopify">Shopify</option>
+        <option value="instagram">Instagram</option>
+        <option value="facebook">Facebook</option>
+        <option value="linkedin">LinkedIn</option>
+        <option value="website">Website</option>
+        <option value="other">Other</option>
+      </select>
+      <select class="filter-select" id="filter-status">
+        <option value="">All Statuses</option>
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="replied">Replied</option>
+        <option value="closed">Closed</option>
+      </select>
+      <!-- Add Lead button disabled -->
+    </div>
+  </div>
+
+  <!-- Leads Table -->
+  <div class="panel" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg);">
+    <div class="table-wrapper">
+
+      {% if leads %}
+      <table id="leads-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Platform</th>
+            <th>Status</th>
+            <th>Added</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          {% for lead in leads %}
+          <tr id="lead-row-{{ lead.id }}"
+              data-company="{{ lead.company | lower }}"
+              data-email="{{ lead.email | lower }}"
+              data-platform="{{ lead.platform | lower }}"
+              data-status="{{ lead.status | lower }}">
+
+            <td class="td-id font-mono">#{{ lead.id }}</td>
+
+            <td>
+              <div class="td-company">{{ lead.company }}</div>
+              {% if lead.website %}<div style="font-size:11px;color:var(--clr-text-faint);">{{ lead.website }}</div>{% endif %}
+            </td>
+
+            <td class="td-email">
+              <a href="mailto:{{ lead.email }}">{{ lead.email }}</a>
+            </td>
+
+            <td>
+              <span class="platform-badge">
+                {% if lead.platform == 'Amazon' %}<i class="fa-brands fa-amazon"></i>
+                {% elif lead.platform == 'Etsy' %}<i class="fa-solid fa-store"></i>
+                {% elif lead.platform == 'Instagram' %}<i class="fa-brands fa-instagram"></i>
+                {% elif lead.platform == 'Facebook' %}<i class="fa-brands fa-facebook"></i>
+                {% elif lead.platform == 'LinkedIn' %}<i class="fa-brands fa-linkedin"></i>
+                {% elif lead.platform == 'Shopify' %}<i class="fa-solid fa-bag-shopping"></i>
+                {% else %}<i class="fa-solid fa-globe"></i>{% endif %}
+                {{ lead.platform or 'Other' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="status-pill status-{{ lead.status | lower }}">{{ lead.status }}</span>
+            </td>
+
+            <td class="td-date">{{ lead.created_at[:10] if lead.created_at else '—' }}</td>
+
+            <td>
+              <div class="td-actions">
+                <!-- Write Email for this lead -->
+                <button class="action-btn email-btn"
+                  title="Write email for {{ lead.company }}"
+                  onclick="writeEmailForLead({{ lead.id }}, '{{ lead.company | replace("'","\\'")}}'  , '{{ lead.platform }}', '{{ lead.website or '' }}')">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <!-- Copy email address -->
+                <button class="action-btn copy-btn"
+                  title="Copy email address"
+                  onclick="copyText('{{ lead.email }}', 'Email copied!')">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+                <!-- Delete -->
+                <button class="action-btn delete-btn"
+                  title="Delete {{ lead.company }}"
+                  onclick="confirmDelete({{ lead.id }}, '{{ lead.company | replace("'","\\'")}}'  )">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+          <!-- No-results placeholder (shown by JS when search has no matches) -->
+          <tr id="no-results-row" style="display:none;">
+            <td colspan="7" style="text-align:center;padding:40px;color:var(--clr-text-faint);">
+              <i class="fa-solid fa-magnifying-glass" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px;"></i>
+              No leads match your filters.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {% else %}
+      <!-- Empty state -->
+      <div class="empty-state" id="table-empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No leads yet</div>
+        <div class="empty-desc">Add your first lead, or use <strong>Find Buyers</strong> to discover them online.</div>
+        <!-- Add Lead button disabled -->
+      </div>
+      {% endif %}
+
+    </div>
+
+    {% if leads %}
+    <div class="table-footer">
+      <span id="leads-count-label">{{ leads|length }} lead{{ 's' if leads|length != 1 else '' }}</span>
+      <span>Use filters above to narrow results</span>
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- /tab-leads -->
+
+
+<!-- ===============================================================
+     TAB 2 — FIND BUYERS
+     =============================================================== -->
+<div id="tab-search" class="tab-content" style="display:none;">
+
+  <!-- SerpAPI key notice -->
+  <div class="info-banner" id="serpapi-banner">
+    <i class="fa-solid fa-circle-info"></i>
+    <span>
+      For best results, add your free <strong>SerpAPI key</strong> to <code>.env</code> as <code>SERPAPI_KEY=...</code>.
+      Without it, DuckDuckGo is used as fallback (still works great).
+    </span>
+    <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="this.closest('.info-banner').style.display='none'">Dismiss</button>
+  </div>
+
+  <div class="find-buyers-grid">
+
+    <!-- LEFT: Search Panel -->
+    <div>
+
+      <!-- Online Search -->
+      <div class="panel" style="margin-bottom:20px;">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-globe"></i> Search Buyers Online</div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <div class="filter-search" style="flex:1;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="buyer-search-input"
+                placeholder="e.g. yoga studio, meditation store, wellness shop…"
+                onkeydown="if(event.key==='Enter') runBuyerSearch()">
+            </div>
+            <button class="btn btn-primary" onclick="runBuyerSearch()" id="buyer-search-btn">
+              <span class="btn-spinner"></span>
+              <span class="btn-text"><i class="fa-solid fa-search"></i> Search</span>
+            </button>
+          </div>
+
+          <!-- Quick chips -->
+          <div class="chip-row">
+            <span class="chip-label">Quick:</span>
+            <button class="chip" onclick="quickSearch('yoga studio wholesale singing bowls')">🧘 Yoga Studios</button>
+            <button class="chip" onclick="quickSearch('meditation center wellness store')">🧘‍♀️ Meditation</button>
+            <button class="chip" onclick="quickSearch('sound healing therapist instruments')">🎵 Sound Healing</button>
+            <button class="chip" onclick="quickSearch('crystal spiritual gifts boutique')">🔮 Spiritual Gifts</button>
+            <button class="chip" onclick="quickSearch('spa retreat luxury wellness')">🌿 Spa & Retreats</button>
+            <button class="chip" onclick="quickSearch('etsy wellness shop handmade')">🏪 Etsy Stores</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <div id="search-results-container" style="display:none;">
+        <div class="results-header">
+          <span id="results-title">Results</span>
+          <span class="panel-badge" id="results-count-badge">0 found</span>
+          <span style="font-size:11px;color:var(--clr-text-faint);margin-left:auto;" id="results-source-label"></span>
+        </div>
+        <div id="search-results-list"></div>
+      </div>
+
+      <!-- No results message -->
+      <div id="search-no-results" style="display:none;" class="panel">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <div class="empty-title">No results found</div>
+          <div class="empty-desc">Try a different search term or check your connection.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Lookup Panel -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-building-magnifying-glass"></i> Lookup Buyer by Name</div>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:12px;color:var(--clr-text-muted);margin-bottom:14px;">
+            Enter a company or buyer name to find their website, description, and social links.
+          </p>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Company / Buyer Name</label>
+            <input type="text" class="form-control" id="lookup-name-input"
+              placeholder="e.g. Zen Wellness Studio"
+              onkeydown="if(event.key==='Enter') runLookup()">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="runLookup()" id="lookup-btn">
+            <span class="btn-spinner"></span>
+            <span class="btn-text"><i class="fa-solid fa-magnifying-glass"></i> Look Up</span>
+          </button>
+
+          <!-- Lookup result -->
+          <div id="lookup-result" style="display:none;margin-top:18px;"></div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-body" style="padding:16px 20px;">
+          <div style="font-size:12px;font-weight:700;color:var(--clr-primary-dark);margin-bottom:10px;">
+            <i class="fa-solid fa-lightbulb"></i> Search Tips
+          </div>
+          <ul style="font-size:12px;color:var(--clr-text-secondary);padding-left:16px;margin:0;line-height:2;">
+            <li>Search product niches, not just product names</li>
+            <li>Try "Etsy meditation store" to find Etsy sellers</li>
+            <li>Click <strong>Add to Leads</strong> on any result</li>
+            <li>Use Lookup to find details for a known company</li>
+            <li>Write email instantly after adding to leads</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /tab-search -->
+
+
+<!-- ===============================================================
+     TAB 3 — EMAIL WRITER
+     =============================================================== -->
+<div id="tab-email" class="tab-content" style="display:none;">
+
+  <div class="email-writer-grid">
+
+    <!-- LEFT: Controls -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Custom Email</div>
+      </div>
+      <div class="panel-body">
+
+        <!-- Load from existing lead -->
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Load from Existing Lead</label>
+          <select class="form-control" id="email-lead-select" onchange="loadLeadIntoEmailForm()">
+            <option value="">— Type manually below —</option>
+            {% for lead in leads %}
+            <option value="{{ lead.id }}"
+              data-company="{{ lead.company }}"
+              data-platform="{{ lead.platform }}"
+              data-website="{{ lead.website or '' }}">
+              {{ lead.company }} ({{ lead.platform }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="divider-line"><span>or enter manually</span></div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label">Company / Buyer Name *</label>
+          <input type="text" class="form-control" id="email-company"
+            placeholder="e.g. Zen Wellness Studio">
+        </div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label class="form-label">Platform</label>
+            <select class="form-control" id="email-platform">
+              <option value="Other" selected>Other</option>
+              <option value="Amazon">Amazon</option>
+              <option value="Etsy">Etsy</option>
+              <option value="Shopify">Shopify</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Website">Website</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Niche</label>
+            <select class="form-control" id="email-niche">
+              <option value="">Auto-detect</option>
+              <option value="yoga">Yoga</option>
+              <option value="meditation">Meditation</option>
+              <option value="sound healing">Sound Healing</option>
+              <option value="wellness">Wellness</option>
+              <option value="spa">Spa & Retreat</option>
+              <option value="spiritual">Spiritual / Metaphysical</option>
+              <option value="gift">Gift & Boutique</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Their Website (optional)</label>
+          <input type="text" class="form-control" id="email-website" placeholder="https://...">
+        </div>
+
+        <!-- Tone selector -->
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label">Email Tone</label>
+          <div class="tone-selector">
+            <button class="tone-btn active" id="tone-professional" onclick="selectTone('professional')">
+              <i class="fa-solid fa-briefcase"></i><br>Professional
+            </button>
+            <button class="tone-btn" id="tone-warm" onclick="selectTone('warm')">
+              <i class="fa-solid fa-heart"></i><br>Warm
+            </button>
+            <button class="tone-btn" id="tone-casual" onclick="selectTone('casual')">
+              <i class="fa-solid fa-face-smile"></i><br>Casual
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="generateEmail()" id="generate-email-btn">
+          <span class="btn-spinner"></span>
+          <span class="btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Email</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Preview -->
+    <div class="panel email-preview-panel" id="email-preview-panel">
+      <!-- Placeholder before generation -->
+      <div id="email-placeholder" class="empty-state" style="padding:60px 24px;">
+        <div class="empty-icon">✉️</div>
+        <div class="empty-title">Your email will appear here</div>
+        <div class="empty-desc">Fill in the details on the left and click Generate Email.</div>
+      </div>
+
+      <!-- Generated email content (hidden until generated) -->
+      <div id="email-output" style="display:none;">
+
+        <!-- Header with copy buttons -->
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-envelope"></i> Generated Email</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" style="font-size:11px;padding:6px 12px;" onclick="copyEmailSubject()" id="copy-subject-btn">
+              <i class="fa-solid fa-copy"></i> Copy Subject
+            </button>
+            <button class="btn btn-primary" style="font-size:11px;padding:6px 12px;" onclick="copyEmailBody()" id="copy-body-btn">
+              <i class="fa-solid fa-copy"></i> Copy Email
+            </button>
+          </div>
+        </div>
+
+        <!-- Subject -->
+        <div style="padding:14px 24px;border-bottom:1px solid var(--clr-border-card);background:rgba(6,201,176,0.04);">
+          <div style="font-size:11px;font-weight:700;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Subject Line</div>
+          <div id="email-subject-display" style="font-size:14px;font-weight:600;color:var(--clr-text-primary);"></div>
+        </div>
+
+        <!-- Preview tabs -->
+        <div style="padding:0 24px;border-bottom:1px solid var(--clr-border-card);display:flex;gap:0;">
+          <button class="preview-tab active" id="preview-tab-html" onclick="switchPreviewTab('html')">HTML Preview</button>
+          <button class="preview-tab" id="preview-tab-plain" onclick="switchPreviewTab('plain')">Plain Text</button>
+        </div>
+
+        <!-- HTML preview iframe -->
+        <div id="preview-html-panel" style="padding:16px 24px;">
+          <iframe id="email-html-iframe" style="width:100%;height:420px;border:1px solid var(--clr-border-card);border-radius:8px;background:#fff;" sandbox="allow-same-origin"></iframe>
+        </div>
+
+        <!-- Plain text panel -->
+        <div id="preview-plain-panel" style="display:none;padding:16px 24px;">
+          <textarea id="email-plain-text" class="form-control" style="height:420px;font-size:13px;font-family:monospace;resize:vertical;" readonly></textarea>
+        </div>
+
+        <!-- Meta info -->
+        <div style="padding:10px 24px;border-top:1px solid var(--clr-border-card);display:flex;gap:16px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--clr-text-faint);">
+            <i class="fa-solid fa-tag"></i> Niche: <strong id="email-niche-display" style="color:var(--clr-primary-dark);">—</strong>
+          </span>
+          <span style="font-size:11px;color:var(--clr-text-faint);">
+            <i class="fa-solid fa-palette"></i> Tone: <strong id="email-tone-display" style="color:var(--clr-primary-dark);">—</strong>
+          </span>
+          <button class="btn btn-outline" style="font-size:11px;padding:4px 10px;margin-left:auto;" onclick="generateEmail()" id="regenerate-btn">
+            <i class="fa-solid fa-arrows-rotate"></i> Regenerate
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div><!-- /tab-email -->
+
+
+<!-- Quick-add modal for search results -->
+<div class="modal-overlay" id="quick-add-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 class="modal-title" style="margin:0;font-size:16px;">
+        <i class="fa-solid fa-user-plus" style="color:var(--clr-primary);"></i> Add to Leads
+      </h2>
+      <button class="toast-close" onclick="closeModal('quick-add-modal')" style="font-size:18px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">Company Name</label>
+      <input type="text" class="form-control" id="qa-company" placeholder="Company name">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">Email *</label>
+      <input type="email" class="form-control" id="qa-email" placeholder="contact@company.com">
+      <span class="form-error-msg" id="qa-email-error"></span>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">Website</label>
+      <input type="text" class="form-control" id="qa-website" placeholder="https://...">
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label class="form-label">Platform</label>
+      <select class="form-control" id="qa-platform">
+        <option value="Website">Website</option>
+        <option value="Etsy">Etsy</option>
+        <option value="Amazon">Amazon</option>
+        <option value="Shopify">Shopify</option>
+        <option value="Instagram">Instagram</option>
+        <option value="Facebook">Facebook</option>
+        <option value="LinkedIn">LinkedIn</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" onclick="closeModal('quick-add-modal')" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="submitQuickAdd()" id="qa-submit-btn" style="flex:2;">
+        <span class="btn-spinner"></span>
+        <span class="btn-text"><i class="fa-solid fa-plus"></i> Add Lead</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Initialise counts and tab state
+  document.addEventListener('DOMContentLoaded', function () {
+    // Count-up animations
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = parseInt(el.dataset.count, 10);
+      if (!isNaN(target) && target > 0) animateCount(el, target, 900);
+    });
+    // Sidebar lead count
+    updateSidebarCount();
+  });
+</script>
+{% endblock %}
